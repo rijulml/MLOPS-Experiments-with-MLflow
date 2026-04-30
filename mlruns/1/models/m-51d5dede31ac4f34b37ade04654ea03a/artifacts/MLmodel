@@ -1,0 +1,23 @@
+artifact_path: file:///C:/Users/dell/Rijul/git-tutorial/MLOPS-Experiments-with-MLflow/mlruns/1/models/m-51d5dede31ac4f34b37ade04654ea03a/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.pkl
+    predict_fn: predict
+    python_version: 3.11.5
+  sklearn:
+    code: null
+    pickled_model: model.pkl
+    serialization_format: cloudpickle
+    sklearn_version: 1.8.0
+    skops_trusted_types: null
+mlflow_version: 3.11.1
+model_id: m-51d5dede31ac4f34b37ade04654ea03a
+model_size_bytes: 21697
+model_uuid: m-51d5dede31ac4f34b37ade04654ea03a
+prompts: null
+run_id: 71a0e7f155974ff79ba616e9f0fc79f4
+utc_time_created: '2026-04-28 11:09:39.815467'
