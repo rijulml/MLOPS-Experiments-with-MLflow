@@ -1,0 +1,68 @@
+import mlflow
+import mlflow.sklearn
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+
+from sklearn.datasets import load_breast_cancer
+from sklearn.metrics import accuracy_score, confusion_matrix
+from sklearn.model_selection import GridSearchCV
+
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+
+breast_cancer = load_breast_cancer()
+X = breast_cancer.data
+y = breast_cancer.target
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.10, random_state=42)
+
+max_depth = [None, 5, 10, 15]
+n_estimators = [10,20,50,100]
+params = {'max_depth':max_depth, 'n_estimators':n_estimators}
+
+# experiment_id = mlflow.create_experiment('MLFLOW-EXP1')
+
+# experiment = mlflow.get_experiment(experiment_id)
+
+# mlflow.set_experiment(experiment.name)
+
+mlflow.set_tracking_uri('http://localhost:5000')
+# mlflow.autolog()
+mlflow.set_experiment('MLFLOW-EXP2')
+
+with mlflow.start_run():
+    rf = RandomForestClassifier(max_depth=max_depth, n_estimators=n_estimators, random_state=42)
+
+    gv = GridSearchCV(estimator= rf, param_grid=params, cv=5, verbose=2)
+    gv.fit(X_train, y_train)
+
+    y_pred = gv.best_estimator_.predict(X_test)
+
+    accuracy = accuracy_score(y_test, y_pred)
+
+    best_params = gv.best_params_
+
+    mlflow.log_metric("accuracy", accuracy)
+    mlflow.log_param("best paramers", best_params)
+
+    cm = confusion_matrix(y_test, y_pred)
+    plt.figure(figsize=(6,6))
+
+    sns.heatmap(cm, annot=True, cmap='Blues', fmt='d', xticklabels=breast_cancer.target_names, yticklabels=breast_cancer.target_names)
+    plt.ylabel('Actual')
+    plt.xlabel('Predicted')
+
+    plt.title('Confusion Matrix')
+
+    plt.savefig('Confusion-matrix_bc.png')
+
+    mlflow.log_artifact("Confusion-matrix.png")
+    mlflow.log_artifact(__file__)
+
+    mlflow.set_tags({"Author":"Rijul", "Project":"Wine Classification Problem"})
+    # mlflow.sklearn.load_model(rf, 'Random-Forest-Model')
+    mlflow.sklearn.log_model(gv.best_estimator_, 'Random-Forest-Model')
+
+
+    print(accuracy)
