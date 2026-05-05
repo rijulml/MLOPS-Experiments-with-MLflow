@@ -48,4 +48,5 @@ with mlflow.start_run() as parent:
     
     gv = GridSearchCV(estimator= rf, param_grid=params, cv=5, verbose=2)
     gv.fit(X_train, y_train)
-    print(len(gv.cv_results_['params']))
+    print("#####################")
+    print(gv.cv_results_)

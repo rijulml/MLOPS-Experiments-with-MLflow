@@ -45,25 +45,26 @@ gv = GridSearchCV(estimator= rf, param_grid=params, cv=5, verbose=2)
 
 with mlflow.start_run() as parent:
     gv.fit(X_train, y_train)
+    train_dataset = mlflow.data.from_pandas(df = df_train,targets= 'target', name="breast_cancer")
+    test_dataset = mlflow.data.from_pandas(df=df_test, targets='target', name="breast_cancer")
+
+    mlflow.log_inputs(datasets=[train_dataset, test_dataset], contexts=['training', 'testing'], tags_list=[{'split':'training', 'version':'v1'},
+                                                                                                                {'split':'testing', 'version':'v1'}])
+    y_pred = gv.best_estimator_.predict(X_test)
+    
 
     for i in range(0,len(gv.cv_results_['params'])):
 
         with mlflow.start_run(nested=True) as child:
-            pass
-    
-        
 
-    train_dataset = mlflow.data.from_pandas(df = df_train,targets= 'target', name="breast_cancer")
+            accuracy = gv.cv_results_['mean_test_score'][i]
+            best_params = gv.cv_results_['params'][i]
 
-    y_pred = gv.best_estimator_.predict(X_test)
-    test_dataset = mlflow.data.from_pandas(df=df_test, targets='target', name="breast_cancer")
-
-    mlflow.log_inputs(datasets=[train_dataset, test_dataset], contexts=['training', 'testing'], tags_list=[{'split':'training', 'version':'v1'},
-                                                                                                        {'split':'testing', 'version':'v1'}])
+            mlflow.log_metric("accuracy", accuracy)
+            mlflow.log_param("best paramers", best_params)
 
     accuracy = accuracy_score(y_test, y_pred)
-
-    best_params = gv.best_params_
+    best_params = gv.best_estimator_
 
     mlflow.log_metric("accuracy", accuracy)
     mlflow.log_param("best paramers", best_params)
@@ -77,14 +78,14 @@ with mlflow.start_run() as parent:
 
     plt.title('Confusion Matrix')
 
-    plt.savefig('Confusion-matrix_bc.png')
+    # plt.savefig('Confusion-matrix_bc.png')
 
     mlflow.log_artifact("Confusion-matrix.png")
+
+    # mlflow.sklearn.load_model(rf, 'Random-Forest-Model')
+    mlflow.sklearn.log_model(gv.best_estimator_, f'Random-Forest-Model')
+
     mlflow.log_artifact(__file__)
 
     mlflow.set_tags({"Author":"Rijul", "Project":"Wine Classification Problem"})
-    # mlflow.sklearn.load_model(rf, 'Random-Forest-Model')
-    mlflow.sklearn.log_model(gv.best_estimator_, 'Random-Forest-Model')
-
-
     print(accuracy)
